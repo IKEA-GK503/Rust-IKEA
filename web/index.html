@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #111; }
+    </style>
+  </head>
+  <body>
+    <script type="module">
+      import init from "./rust_ikea.js";
+      init().catch((error) => {
+        if (!error.message.startsWith("Using exceptions for control flow")) {
+          console.error(error);
+        }
+      });
+    </script>
+  </body>
+</html>

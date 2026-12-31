@@ -1,11 +1,16 @@
+use std::f32::consts::FRAC_PI_2;
+
 use bevy::prelude::*;
-use bevy::{
-    input::mouse::AccumulatedMouseMotion,
-    prelude::*
-};
+use bevy::{input::mouse::AccumulatedMouseMotion, prelude::*};
 
 #[derive(Component)]
 pub struct Player;
+
+#[derive(Component)]
+pub struct firstPersonCamera;
+
+#[derive(Component)]
+pub struct CameraSensitivity(Vec2);
 
 pub struct PlayerPlugin;
 
@@ -28,7 +33,37 @@ fn spawn_player(
         Mesh3d(meshes.add(player)),
         MeshMaterial3d(materials.add(Color::srgb(0.2, 0.6, 1.0))),
         Transform::from_xyz(0.0, 0.5, 0.0),
+        children![(
+            firstPersonCamera,
+            Camera3d::default(),
+            Transform::from_xyz(0.0, 0.8, 0.0)
+        )],
     ));
+}
+
+fn look_around(
+    mouseMotion: Res<AccumulatedMouseMotion>,
+    player: Single<
+        (&mut Transform, &CameraSensitivity),
+        (With<Player>, Without<firstPersonCamera>),
+    >,
+    mut camera: Single<&mut Transform, (With<firstPersonCamera>, Without<Player>)>,
+) {
+    let delta = mouseMotion.delta;
+    if delta == Vec2::ZERO {
+        return;
+    }
+
+    let (mut player_transform, sensitivity) = player.into_inner();
+
+    let (yaw, _, _) = player_transform.rotation.to_euler(EulerRot::YXZ);
+    let new_yaw = yaw - delta.x * sensitivity.0.x;
+    player_transform.rotation = Quat::from_rotation_y(new_yaw);
+
+    const PITCH_LIMIT: f32 = FRAC_PI_2 - 0.01;
+    let (_, pitch, _) = camera.rotation.to_euler(EulerRot::YXZ);
+    let new_pitch = (pitch - delta.y * sensitivity.0.y).clamp(-PITCH_LIMIT, PITCH_LIMIT);
+    camera.rotation = Quat::from_rotation_x(new_pitch);
 }
 
 fn move_player(
