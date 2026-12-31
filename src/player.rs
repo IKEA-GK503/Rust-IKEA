@@ -1,13 +1,13 @@
 use std::f32::consts::FRAC_PI_2;
 
+use bevy::input::mouse::AccumulatedMouseMotion;
 use bevy::prelude::*;
-use bevy::{input::mouse::AccumulatedMouseMotion, prelude::*};
 
 #[derive(Component)]
 pub struct Player;
 
 #[derive(Component)]
-pub struct firstPersonCamera;
+pub struct FirstPersonCamera;
 
 #[derive(Component)]
 pub struct CameraSensitivity(Vec2);
@@ -17,7 +17,7 @@ pub struct PlayerPlugin;
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, spawn_player);
-        app.add_systems(Update, move_player);
+        app.add_systems(Update, (look_around, move_player).chain());
     }
 }
 
@@ -30,11 +30,12 @@ fn spawn_player(
 
     commands.spawn((
         Player,
+        CameraSensitivity(Vec2::new(0.003, 0.003)),
         Mesh3d(meshes.add(player)),
         MeshMaterial3d(materials.add(Color::srgb(0.2, 0.6, 1.0))),
         Transform::from_xyz(0.0, 0.5, 0.0),
         children![(
-            firstPersonCamera,
+            FirstPersonCamera,
             Camera3d::default(),
             Transform::from_xyz(0.0, 0.8, 0.0)
         )],
@@ -42,14 +43,14 @@ fn spawn_player(
 }
 
 fn look_around(
-    mouseMotion: Res<AccumulatedMouseMotion>,
+    mouse_motion: Res<AccumulatedMouseMotion>,
     player: Single<
         (&mut Transform, &CameraSensitivity),
-        (With<Player>, Without<firstPersonCamera>),
+        (With<Player>, Without<FirstPersonCamera>),
     >,
-    mut camera: Single<&mut Transform, (With<firstPersonCamera>, Without<Player>)>,
+    mut camera: Single<&mut Transform, (With<FirstPersonCamera>, Without<Player>)>,
 ) {
-    let delta = mouseMotion.delta;
+    let delta = mouse_motion.delta;
     if delta == Vec2::ZERO {
         return;
     }

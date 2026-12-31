@@ -14,11 +14,6 @@ fn setup_world(
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
     commands.spawn((
-        Camera3d::default(),
-        Transform::from_xyz(0.0, 5.0, 10.0).looking_at(Vec3::ZERO, Vec3::Y),
-    ));
-
-    commands.spawn((
         PointLight {
             intensity: 1_500_000.0,
             contact_shadows_enabled: true,

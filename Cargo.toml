@@ -3,6 +3,10 @@ name = "Rust-IKEA"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+default = []
+dev-fast = ["bevy/dynamic_linking"]
+
 [dependencies]
 bevy = "0.20.1"
 log = { version = "*", features = ["max_level_debug", "release_max_level_warn"] }
@@ -10,14 +14,22 @@ log = { version = "*", features = ["max_level_debug", "release_max_level_warn"] 
 [profile.dev]
 opt-level = 1
 
+debug = 1
+
 [profile.dev.package."*"]
 opt-level = 3
+debug = 0
 
 [profile.release]
 codegen-units = 1
-lto = "thin"
+lto = "fat"
+panic = "abort"
+strip = "debuginfo"
 
 [profile.wasm-release]
 inherits = "release"
-opt-level = "s"
-strip = "debuginfo"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
