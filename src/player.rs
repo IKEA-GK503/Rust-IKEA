@@ -1,5 +1,6 @@
 use std::f32::consts::FRAC_PI_2;
 
+use bevy::anti_alias::fxaa::Sensitivity;
 use bevy::input::mouse::AccumulatedMouseMotion;
 use bevy::prelude::*;
 use bevy::window::{CursorGrabMode, CursorOptions, PrimaryWindow};
@@ -75,19 +76,32 @@ fn move_player(
     mut transform: Single<&mut Transform, With<Player>>,
 ) {
     let speed = 5.0;
+    let mut local_input = Vec3::ZERO;
 
     if keyboard.pressed(KeyCode::KeyW) {
-        transform.translation.z -= speed * time.delta_secs();
+        // transform.translation.z -= speed * time.delta_secs();
+        local_input.z -= 1.0;
     }
     if keyboard.pressed(KeyCode::KeyS) {
-        transform.translation.z += speed * time.delta_secs()
+        // transform.translation.z += speed * time.delta_secs()
+        local_input.z += 1.0
     }
     if keyboard.pressed(KeyCode::KeyA) {
-        transform.translation.x -= speed * time.delta_secs();
+        // transform.translation.x -= speed * time.delta_secs();
+        local_input.x -= 1.0;
     }
     if keyboard.pressed(KeyCode::KeyD) {
-        transform.translation.x += speed * time.delta_secs();
+        // transform.translation.x += speed * time.delta_secs();
+        local_input.x += 1.0;
     }
+
+    let local_dir = local_input.normalize_or_zero();
+    if local_dir == Vec3::ZERO {
+        return;
+    }
+
+    let world_dir = transform.rotation * local_dir;
+    transform.translation += world_dir * speed * time.delta_secs();
 }
 
 fn grab_cursor(
