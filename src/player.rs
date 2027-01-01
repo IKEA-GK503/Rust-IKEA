@@ -17,7 +17,7 @@ pub struct PlayerPlugin;
 
 impl Plugin for PlayerPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_player);
+        app.add_systems(Startup, (spawn_player, lock_cursor_on_startup));
         app.add_systems(Update, (look_around, move_player).chain());
         app.add_systems(Update, grab_cursor);
     }
@@ -90,10 +90,28 @@ fn move_player(
     }
 }
 
-fn grab_cursor(window: Single<(&mut Window, &CursorOptions), With<PrimaryWindow>>) {
-    let (mut window, cursor_options) = window.into_inner();
+fn grab_cursor(
+    window: Single<(&mut Window, &mut CursorOptions), With<PrimaryWindow>>,
+    mouse_buttons: Res<ButtonInput<MouseButton>>,
+    keys: Res<ButtonInput<KeyCode>>,
+) {
+    let (mut window, mut cursor_options) = window.into_inner();
+
+    if mouse_buttons.just_pressed(MouseButton::Left) {
+        cursor_options.grab_mode = CursorGrabMode::Locked;
+        cursor_options.visible = false;
+    } else if keys.just_pressed(KeyCode::Escape) {
+        cursor_options.grab_mode = CursorGrabMode::None;
+        cursor_options.visible = true;
+    }
+
     if cursor_options.grab_mode == CursorGrabMode::Locked {
         let center = Vec2::new(window.width() / 2.0, window.height() / 2.0);
         window.set_cursor_position(Some(center));
     }
+}
+
+fn lock_cursor_on_startup(mut cursor_options: Single<&mut CursorOptions, With<PrimaryWindow>>) {
+    cursor_options.grab_mode = CursorGrabMode::Locked;
+    cursor_options.visible = false
 }
